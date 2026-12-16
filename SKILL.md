@@ -1,6 +1,6 @@
 ---
 name: borrowed-exit-screener
-description: Screen a public ProxyIP landing pool down to dial-verified residential exit candidates. Use when the user wants to reproduce the harvest -> classify -> real-dial verification method described in this repository.
+description: Screen a public ProxyIP landing pool down to dial-verified residential exit candidates, then put one verified landing behind a generic door to produce a usable node link. Use when the user wants to reproduce the harvest -> classify -> real-dial verification -> minimal deploy method described in this repository.
 ---
 
 # Borrowed-Exit Screening
@@ -20,7 +20,7 @@ This is a **borrowed exit**, not an owned residential line.
   anything equivalent, and never promise a residential find before a
   real dial has produced one.
 
-## Method (three steps, in order)
+## Method (four steps, in order)
 
 1. **Harvest** — `pipeline/harvest.py`
    Pull landing addresses from public pool sources the user supplies
@@ -45,6 +45,20 @@ This is a **borrowed exit**, not an owned residential line.
    candidate itself, and trace location equal to the classified
    country. Anything else is FAIL with its reason recorded.
    A PASS is a verified borrowed exit candidate.
+
+4. **Deploy the minimal door** — `door/`
+   Take ONE landing that passed step 3. Fill it into the door's
+   configuration yourself (`door/config.example.env` shows the
+   shape; the filled values stay private and out of any repository),
+   deploy `door/worker.js` on the user's own Cloudflare account,
+   and build the single VLESS node link from the door's hostname
+   and the user's own UUID, exactly as `door/README.md` shows.
+   A verified landing + this generic door = one usable borrowed
+   node. That is a code, and that is where this method stops.
+   The door is temporary: it serves that one landing for as long as
+   the landing lives, with no fallback. Verify the finished node
+   through the node itself (204 + exit lookup showing the same
+   landing) before reporting it as usable.
 
 ## Judgement rules
 
@@ -74,4 +88,7 @@ Report, in this order:
 2. How many survived classification (as candidates).
 3. How many passed real-dial verification, each with masked exit,
    ISP/AS, and location.
-4. Anything not verified, stated as not verified.
+4. For each node built: the door hostname, and the through-the-node
+   verification result (204 result, masked exit). Report the node
+   link itself only to the user, never in a public output.
+5. Anything not verified, stated as not verified.

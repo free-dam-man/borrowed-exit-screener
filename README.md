@@ -14,8 +14,10 @@ SNI, and whatever it relays leaves the internet from **its own address**.
 So the exit of such a host is the host itself. The whole game is
 screening: harvest a pool, throw away the datacentre stock by ASN and
 flags, then dial what is left and keep only the hosts that answer in
-person. This repository publishes exactly that screening method, with
-runnable code, and stops at a dial-verified candidate.
+person. Then put the one verified landing behind a generic door, and
+you hold a node link you can use. This repository publishes exactly
+that method, with runnable code, and stops there: a verified landing
+plus a generic door is a code.
 
 ## What this is — and what it is not
 
@@ -45,6 +47,9 @@ candidates-classified.json
       |  pipeline/verify_dial.py  SNI direct dial, trace check
       v
 verified.jsonl                    PASS = a verified borrowed exit
+      |  door/worker.js           generic door, you fill in the one landing
+      v
+one node link                     a usable borrowed node - a code
 ```
 
 Run it:
@@ -59,6 +64,12 @@ python3 verify_dial.py --in candidates-classified.json --out verified.jsonl
 
 Requirements: Python 3 and `curl`. No accounts, no keys, no server.
 Details and judgement standards: `pipeline/README.md`.
+
+Then deploy the door and build the link, following `door/README.md`:
+fill in the one verified landing, deploy the Worker on your own
+Cloudflare account, and assemble one VLESS link from your door's
+hostname and your own UUID. Verify the finished node through the
+node itself (204 + exit lookup) before calling it usable.
 
 ## Worked example: Hong Kong (the only public case)
 
@@ -81,6 +92,9 @@ exit residentially tomorrow. Borrowed exits are re-verified, not assumed.
 | `pipeline/classify.py` | Batch classification via a public IP-intelligence API. |
 | `pipeline/verify_dial.py` | Real-dial verification. The decisive step. |
 | `pipeline/README.md` | Pipeline details and judgement standards. |
+| `door/worker.js` | The minimal generic door: one landing in, one node out. |
+| `door/config.example.env` | Placeholder door configuration. No real values. |
+| `door/README.md` | Deploy the door, build the node link, verify the node. |
 | `DESENSITIZATION-CHECKLIST.md` | Run this before publishing anything derived from this repo. |
 
 ## Risks
@@ -98,4 +112,7 @@ exit residentially tomorrow. Borrowed exits are re-verified, not assumed.
 
 ---
 
-Pinning and upkeep are a different matter, and are not covered here.
+The door in this repository is a **temporary door**: one landing,
+filled in by hand, good for exactly as long as that landing stays
+alive. Making an exit stay put, and everything that comes after
+that, is a different matter, and is not covered here.
