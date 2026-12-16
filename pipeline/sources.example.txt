@@ -1,0 +1,7 @@
+# Example public pool sources - replace / extend with your own.
+# Format:  dns <hostname> <tag>   |   list <url> <tag>
+# These are public pool families that publish landing addresses openly.
+# No address harvested from them is verified until classify + dial pass it.
+dns proxyip.hk.cmliussss.net cmliu-hk
+dns hk.bestcf.eu.cc bestcf-hk
+list https://ipdb.api.030101.xyz/?type=bestproxy&country=true ipdb
